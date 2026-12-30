@@ -46,13 +46,13 @@ fn argumentos(url: &str, mp3: bool, video: u32, audio: u32, carpeta: &PathBuf) -
     c.args(["--newline", "--no-playlist", "--encoding", "utf-8", "-P"]).arg(carpeta);
     if mp3 {
         let kbps = format!("{audio}K");
-        let nombre = format!("%(title)s [{audio}kbps].%(ext)s");
+        let nombre = format!("%(title).100B [{audio}kbps].%(ext)s");
         c.args(["-x", "--audio-format", "mp3", "--audio-quality", &kbps, "-o", &nombre]);
     } else {
         // Respeta la resolución elegida y prefiere H.264/AAC (mejor para editar)
         let orden = format!("res:{video},vcodec:h264,acodec:aac");
         c.args(["-f", "bv*+ba/b", "-S", &orden, "--merge-output-format", "mp4"]);
-        c.args(["--remux-video", "mp4", "-o", "%(title)s [%(height)sp].%(ext)s"]);
+        c.args(["--remux-video", "mp4", "-o", "%(title).100B [%(height)sp].%(ext)s"]);
     }
     c.arg("--").arg(url);
     c.stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -67,7 +67,7 @@ fn argumentos(url: &str, mp3: bool, video: u32, audio: u32, carpeta: &PathBuf) -
 fn descargar(mut cmd: Command, tx: Sender<Msg>, ctx: egui::Context) {
     let enviar = |m: Msg| {
         let _ = tx.send(m);
-        ctx.request_repaint();
+        ctx.request_repaint_after(std::time::Duration::from_millis(200));
     };
     let mut hijo = match cmd.spawn() {
         Ok(h) => h,
